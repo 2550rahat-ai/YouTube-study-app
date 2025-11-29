@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Study YouTube App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #0f172a;
+      color: #e5e7eb;
+    }
+    header {
+      padding: 16px;
+      background: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      background: #1f2937;
+      color: #e5e7eb;
+      font-size: 14px;
+    }
+    .tab-btn.active {
+      background: #2563eb;
+    }
+    .container {
+      padding: 16px;
+    }
+    .add-section {
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .add-section input {
+      flex: 1;
+      min-width: 220px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+    }
+    .add-btn {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      background: #22c55e;
+      color: #022c22;
+      font-weight: 600;
+    }
+    .lists {
+      display: none;
+    }
+    .lists.active {
+      display: block;
+    }
+    .video-item {
+      background: #020617;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #1f2937;
+    }
+    .video-content {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .video-thumbnail {
+      width: 120px;
+      height: 68px;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .video-info {
+      flex: 1;
+    }
+    .video-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .video-title {
+      font-size: 14px;
+      line-height: 1.4;
+      flex: 1;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #111827;
+      color: #9ca3af;
+      white-space: nowrap;
+    }
+    .video-description {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn {
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-delete {
+      background: #991b1b;
+      color: #fee2e2;
+    }
+    .btn-go {
+      background: #38bdf8;
+      color: #0f172a;
+    }
+    .btn-play {
+      background: #22c55e;
+      color: #022c22;
+    }
+    .btn-note {
+      background: #f97316;
+      color: #1f2937;
+    }
+    .btn-summary {
+      background: #eab308;
+      color: #1f2937;
+    }
+    .btn-link {
+      background: #8b5cf6;
+      color: #1f2937;
+    }
+    iframe {
+      width: 100%;
+      max-width: 640px;
+      height: 360px;
+      border: none;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #6b7280;
+    }
+    .empty-state p {
+      margin: 5px 0;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #22c55e;
+      color: #022c22;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+    @media (max-width: 600px) {
+      .video-content {
+        flex-direction: column;
+      }
+      .video-thumbnail {
+        width: 100%;
+        height: 180px;
+      }
+      iframe {
+        height: 220px;
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Study YouTube App</h1>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="watching">Watching</button>
+      <button class="tab-btn" data-tab="till">Till Watching</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="add-section">
+      <input id="youtubeInput" type="text" placeholder="Paste YouTube video or playlist URL here..." />
+      <button class="add-btn" id="addBtn">Add</button>
+    </div>
+
+    <div id="watchingList" class="lists active">
+      <div class="empty-state">
+        <p>No videos in your watching list yet.</p>
+        <p>Move videos from "Till Watching" to get started.</p>
+      </div>
+    </div>
+    <div id="tillList" class="lists">
+      <div class="empty-state">
+        <p>No videos in your "Till Watching" list yet.</p>
+        <p>Add YouTube videos or playlists using the form above.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Link copied to clipboard!</div>
+
+  <script>
+    // DOM elements
+    const tabs = document.querySelectorAll(".tab-btn");
+    const watchingList = document.getElementById("watchingList");
+    const tillList = document.getElementById("tillList");
+    const addBtn = document.getElementById("addBtn");
+    const input = document.getElementById("youtubeInput");
+    const toast = document.getElementById("toast");
+
+    // Simple state
+    let tillItems = [];
+    let watchingItems = [];
+
+    // Load data from localStorage on page load
+    function loadFromLocalStorage() {
+      const savedTillItems = localStorage.getItem('youtubeTillItems');
+      const savedWatchingItems = localStorage.getItem('youtubeWatchingItems');
+      
+      if (savedTillItems) {
+        tillItems = JSON.parse(savedTillItems);
+      }
+      
+      if (savedWatchingItems) {
+        watchingItems = JSON.parse(savedWatchingItems);
+      }
+    }
+
+    // Save data to localStorage
+    function saveToLocalStorage() {
+      localStorage.setItem('youtubeTillItems', JSON.stringify(tillItems));
+      localStorage.setItem('youtubeWatchingItems', JSON.stringify(watchingItems));
+    }
+
+    // Show toast message
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2000);
+    }
+
+    // Helper: get videoId or playlist info from URL
+    function parseYouTube(url) {
+      try {
+        const u = new URL(url);
+        const host = u.hostname.replace("www.", "");
+        if (!host.includes("youtube.com") && !host.includes("youtu.be")) {
+          return null;
+        }
+
+        // Playlist?
+        const list = u.searchParams.get("list");
+        if (list) {
+          return {
+            type: "playlist",
+            id: list,
+            raw: url,
+            thumbnail: `https://img.youtube.com/vi/${u.searchParams.get("v") || 'dQw4w9WgXcQ'}/mqdefault.jpg`
+          };
+        }
+
+        // Normal video links
+        let videoId = "";
+        if (host === "youtu.be") {
+          videoId = u.pathname.slice(1);
+        } else {
+          videoId = u.searchParams.get("v");
+        }
+        if (!videoId) return null;
+
+        return {
+          type: "video",
+          id: videoId,
+          raw: url,
+          thumbnail: `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Build embed URL
+    function buildEmbed(item) {
+      if (item.type === "playlist") {
+        return "https://www.youtube.com/embed/videoseries?list=" + encodeURIComponent(item.id);
+      }
+      return "https://www.youtube.com/embed/" + encodeURIComponent(item.id);
+    }
+
+    // Copy link to clipboard
+    function copyLink(item) {
+      navigator.clipboard.writeText(item.raw)
+        .then(() => {
+          showToast("Link copied to clipboard!");
+        })
+        .catch(err => {
+          console.error('Failed to copy: ', err);
+          showToast("Failed to copy link");
+        });
+    }
+
+    // Render functions
+    function renderLists() {
+      watchingList.innerHTML = "";
+      tillList.innerHTML = "";
+
+      if (watchingItems.length === 0) {
+        watchingList.innerHTML = `
+          <div class="empty-state">
+            <p>No videos in your watching list yet.</p>
+            <p>Move videos from "Till Watching" to get started.</p>
+          </div>
+        `;
+      } else {
+        watchingItems.forEach((item, index) => {
+          const el = createVideoElement(item, "watching", index);
+          watchingList.appendChild(el);
+        });
+      }
+
+      if (tillItems.length === 0) {
+        tillList.innerHTML = `
+          <div class="empty-state">
+            <p>No videos in your "Till Watching" list yet.</p>
+            <p>Add YouTube videos or playlists using the form above.</p>
+          </div>
+        `;
+      } else {
+        tillItems.forEach((item, index) => {
+          const el = createVideoElement(item, "till", index);
+          tillList.appendChild(el);
+        });
+      }
+    }
+
+    function createVideoElement(item, listType, index) {
+      const container = document.createElement("div");
+      container.className = "video-item";
+
+      const content = document.createElement("div");
+      content.className = "video-content";
+
+      // Thumbnail
+      const thumbnail = document.createElement("img");
+      thumbnail.className = "video-thumbnail";
+      thumbnail.src = item.thumbnail;
+      thumbnail.alt = item.type === "playlist" ? "Playlist Thumbnail" : "Video Thumbnail";
+      
+      const info = document.createElement("div");
+      info.className = "video-info";
+
+      const header = document.createElement("div");
+      header.className = "video-header";
+
+      const title = document.createElement("div");
+      title.className = "video-title";
+      title.textContent = item.type === "playlist" ? `Playlist: ${item.id}` : `Video: ${item.id}`;
+
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = item.type === "playlist" ? "Playlist" : "Video";
+
+      header.appendChild(title);
+      header.appendChild(badge);
+      info.appendChild(header);
+
+      const description = document.createElement("div");
+      description.className = "video-description";
+      description.textContent = `Added: ${new Date().toLocaleDateString()}`;
+      info.appendChild(description);
+
+      content.appendChild(thumbnail);
+      content.appendChild(info);
+      container.appendChild(content);
+
+      const btnRow = document.createElement("div");
+      btnRow.className = "btn-row";
+
+      if (listType === "till") {
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn btn-delete";
+        delBtn.textContent = "Delete 🚭";
+        delBtn.onclick = () => {
+          tillItems.splice(index, 1);
+          saveToLocalStorage();
+          renderLists();
+        };
+
+        const goBtn = document.createElement("button");
+        goBtn.className = "btn btn-go";
+        goBtn.textContent = "Go to Watching 👉";
+        goBtn.onclick = () => {
+          const moved = tillItems.splice(index, 1)[0];
+          watchingItems.unshift(moved);
+          saveToLocalStorage();
+          renderLists();
+        };
+
+        btnRow.appendChild(delBtn);
+        btnRow.appendChild(goBtn);
+      } else {
+        // Watching tab buttons
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn btn-delete";
+        delBtn.textContent = "Delete 🚭";
+        delBtn.onclick = () => {
+          watchingItems.splice(index, 1);
+          saveToLocalStorage();
+          renderLists();
+        };
+
+        const playBtn = document.createElement("button");
+        playBtn.className = "btn btn-play";
+        playBtn.textContent = "Play ▶️";
+        playBtn.onclick = () => {
+          const iframe = container.querySelector("iframe");
+          if (!iframe) {
+            const iframeEl = document.createElement("iframe");
+            iframeEl.src = buildEmbed(item);
+            iframeEl.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+            iframeEl.allowFullscreen = true;
+            container.appendChild(iframeEl);
+          }
+          container.scrollIntoView({ behavior: "smooth", block: "center" });
+        };
+
+        const noteBtn = document.createElement("button");
+        noteBtn.className = "btn btn-note";
+        noteBtn.innerHTML = "Download note ⬇️";
+        noteBtn.onclick = () => {
+          const targetUrl = "https://notegpt.io/youtube-transcript-generator";
+          window.open(targetUrl, "_blank");
+        };
+
+        const summaryBtn = document.createElement("button");
+        summaryBtn.className = "btn btn-summary";
+        summaryBtn.innerHTML = "Summery and More 🌞";
+        summaryBtn.onclick = () => {
+          const targetUrl = "https://chat.deepseek.com/";
+          window.open(targetUrl, "_blank");
+        };
+
+        // NEW: Link button
+        const linkBtn = document.createElement("button");
+        linkBtn.className = "btn btn-link";
+        linkBtn.innerHTML = "Link 🔗";
+        linkBtn.onclick = () => {
+          copyLink(item);
+        };
+
+        btnRow.appendChild(delBtn);
+        btnRow.appendChild(playBtn);
+        btnRow.appendChild(noteBtn);
+        btnRow.appendChild(summaryBtn);
+        btnRow.appendChild(linkBtn);
+      }
+
+      container.appendChild(btnRow);
+      return container;
+    }
+
+    // Tab change
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+
+        const tabName = tab.getAttribute("data-tab");
+        if (tabName === "watching") {
+          watchingList.classList.add("active");
+          tillList.classList.remove("active");
+        } else {
+          tillList.classList.add("active");
+          watchingList.classList.remove("active");
+        }
+      });
+    });
+
+    // Add button
+    addBtn.addEventListener("click", () => {
+      const url = input.value.trim();
+      if (!url) return;
+
+      const parsed = parseYouTube(url);
+      if (!parsed) {
+        alert("Valid YouTube video or playlist URL দিন।");
+        return;
+      }
+
+      tillItems.unshift(parsed);
+      input.value = "";
+      saveToLocalStorage();
+      renderLists();
+    });
+
+    // Enter key support
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        addBtn.click();
+      }
+    });
+
+    // Initial render
+    loadFromLocalStorage();
+    renderLists();
+  </script>
+</body>
+</html>
